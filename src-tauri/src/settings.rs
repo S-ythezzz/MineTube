@@ -42,8 +42,8 @@ pub fn load(app: &AppHandle) -> Settings {
         .and_then(|f| std::fs::read_to_string(f).ok())
         .and_then(|t| serde_json::from_str(&t).ok())
         .unwrap_or(fallback);
-    // folder saved under an earlier app name: move to the new default
-    if PathBuf::from(&s.out_dir).file_name().is_some_and(|n| n == "TubeGrab" || n == "Mine-a-Tube") {
+    // folder saved under the earlier app name: move to the new default
+    if PathBuf::from(&s.out_dir).file_name().is_some_and(|n| n == "Mine-a-Tube") {
         s.out_dir = default_dir(app);
     }
     s

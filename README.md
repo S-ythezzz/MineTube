@@ -87,7 +87,7 @@ Playlists get their own sub-folder. Files are named `Album - Title by Artist`; i
 | "Sign in to confirm you're not a bot" | Sign in to YouTube inside MineTube once. Downloads reuse that session. |
 | Fewer qualities than expected, or a download fails straight away | Install [Node.js](https://nodejs.org), restart MineTube, then try **Settings > Update yt-dlp**. |
 | An ad still shows | The blocker is best-effort and YouTube changes its page often. Reload the page, or report the video. |
-| Something else went wrong | Open `%APPDATA%\com.tubegrab.app\minetube.log`; it records the `yt-dlp` and `ffmpeg` output for each job. |
+| Something else went wrong | Open `%APPDATA%\com.minetube.app\minetube.log`; it records the `yt-dlp` and `ffmpeg` output for each job. |
 
 ## Build from source
 
