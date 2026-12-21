@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Permissions for the MineTube UI webview",
+  "windows": ["main"],
+  "webviews": ["ui"],
+  "permissions": ["core:default", "dialog:default"]
+}

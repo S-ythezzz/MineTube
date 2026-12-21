@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MineTube</title>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <header id="toolbar">
+      <button class="icon" id="back" title="Back">&#8592;</button>
+      <button class="icon" id="forward" title="Forward">&#8594;</button>
+      <button class="icon" id="reload" title="Reload">&#8635;</button>
+      <button class="icon" id="home" title="YouTube home">&#8962;</button>
+      <input id="url" type="text" spellcheck="false" placeholder="Search YouTube or paste a link" />
+      <select id="output" title="What you want to end up with">
+        <option value="mp4">Video (MP4)</option>
+        <option value="mp3">Audio (MP3)</option>
+        <option value="m4a">Audio (M4A)</option>
+      </select>
+      <select id="quality" title="Quality"></select>
+      <button id="download" class="primary" disabled>&#11015; Download</button>
+    </header>
+
+    <main id="spacer"></main>
+
+    <div id="modal" hidden>
+      <form id="meta-form" class="dialog" autocomplete="off">
+        <h2>File details</h2>
+        <p id="meta-sub" class="muted">Check or edit the tags that will be saved in the file.</p>
+        <div class="dlg-grid">
+          <div class="cover">
+            <img id="cover-img" alt="Album cover" />
+            <button type="button" id="cover-pick">Choose image&hellip;</button>
+            <button type="button" id="cover-orig">Use video thumbnail</button>
+          </div>
+          <div class="fields">
+            <label>Title<input id="m-title" type="text" /></label>
+            <label>Artist<input id="m-artist" type="text" /></label>
+            <label>Album<input id="m-album" type="text" /></label>
+          </div>
+        </div>
+        <p id="meta-note" class="muted"></p>
+        <div class="dlg-actions">
+          <button type="button" id="m-cancel">Cancel</button>
+          <button type="submit" class="primary">&#11015; Download</button>
+        </div>
+      </form>
+    </div>
+
+    <footer id="panel">
+      <nav id="tabs">
+        <button data-tab="downloads" class="tab active">Downloads <span id="dl-count" class="badge" hidden></span></button>
+        <button data-tab="converter" class="tab">MP3 Converter</button>
+        <button data-tab="settings" class="tab">Settings</button>
+        <span class="grow"></span>
+        <button id="toggle" class="icon" title="Show / hide panel">&#9662;</button>
+      </nav>
+      <div id="body">
+        <section id="tab-downloads">
+          <header class="sec-head">
+            <h2>Downloads</h2>
+            <p class="muted">Your queued, active and finished downloads.</p>
+          </header>
+          <div id="prompt" hidden></div>
+          <div id="dl-list" class="list"><p class="empty">Open a video on YouTube, then press Download.</p></div>
+        </section>
+
+        <section id="tab-converter" hidden>
+          <header class="sec-head">
+            <h2>MP3 Converter</h2>
+            <p class="muted">Convert any audio or video file on your computer to MP3.</p>
+          </header>
+          <div id="drop" class="drop">
+            <strong>Drop audio / video files here</strong>
+            <button id="pick-files">Choose files&hellip;</button>
+            <label>Bitrate
+              <select id="cv-bitrate">
+                <option value="128k">128 kbps</option>
+                <option value="192k" selected>192 kbps</option>
+                <option value="256k">256 kbps</option>
+                <option value="320k">320 kbps</option>
+              </select>
+            </label>
+          </div>
+          <div id="cv-list" class="list"></div>
+        </section>
+
+        <section id="tab-settings" hidden>
+          <header class="sec-head">
+            <h2>Settings</h2>
+            <p class="muted">Choose where files are saved and how MineTube behaves.</p>
+          </header>
+          <div class="form">
+            <div class="group">
+              <h3>Save Location</h3>
+              <span class="row"><input id="out-dir" type="text" readonly /><button id="pick-dir">Change&hellip;</button><button id="open-dir">Open</button></span>
+              <span class="muted">Audio goes in <b>Audio only (MP3)</b>, videos in <b>Videos</b>, inside this folder.</span>
+            </div>
+            <div class="group">
+              <h3>YouTube Ads</h3>
+              <label class="check"><input id="adblock" type="checkbox" /> Block ads while browsing YouTube <span class="muted">(reload the page to apply)</span></label>
+            </div>
+            <div class="group">
+              <h3>Downloader</h3>
+              <span class="row"><button id="update">Update yt-dlp</button><span id="update-msg" class="muted">YouTube changes often. Update if downloads start failing.</span></span>
+            </div>
+            <p class="muted">Only download content you own or have permission to download.</p>
+          </div>
+        </section>
+      </div>
+    </footer>
+  </body>
+</html>
