@@ -253,6 +253,7 @@ pub fn start_download(
         let mut meta = req.meta.clone();
         if req.playlist {
             meta.title.clear();
+            meta.file_title.clear();
         }
         let outcome: Result<PathBuf, String> = match res {
             Err(e) => Err(e),
@@ -294,23 +295,22 @@ async fn tag_videos(
     out_dir: &Path,
 ) -> Result<PathBuf, String> {
     let mut last = files.last().map(PathBuf::from).unwrap_or_else(|| out_dir.to_path_buf());
-    if !meta.is_empty() {
-        for f in files {
+    for f in files {
+        let path = PathBuf::from(f);
+        if !meta.is_empty() {
             emit_job(app, id, "dl", "processing", json!({ "pct": 0.0, "stage": "Writing tags" }));
-            let path = PathBuf::from(f);
             tag_video(app, id, ctl, &path, meta, "Writing tags").await?;
-            // the file is named after the title the user typed
-            if !meta.title.trim().is_empty() {
-                if let Some(dir) = path.parent() {
-                    let new = unique_output(&path, dir, "mp4", Some(&meta.title));
-                    if std::fs::rename(&path, &new).is_ok() {
-                        last = new;
-                        continue;
-                    }
-                }
-            }
-            last = path;
         }
+        // name the file "Album - Title by Artist"
+        let stem = path.file_stem().map(|s| s.to_string_lossy().into_owned());
+        if let (Some(name), Some(dir)) = (meta.file_stem(stem.as_deref()), path.parent()) {
+            let new = unique_output(&path, dir, "mp4", Some(&name));
+            if std::fs::rename(&path, &new).is_ok() {
+                last = new;
+                continue;
+            }
+        }
+        last = path;
     }
     Ok(last)
 }
@@ -365,8 +365,9 @@ async fn convert_downloads(
             .unwrap_or_default();
         let dest_dir = out_dir.join(rel_dir);
         std::fs::create_dir_all(&dest_dir).map_err(|e| e.to_string())?;
-        let name = (!meta.title.trim().is_empty()).then(|| meta.title.as_str());
-        let output = unique_output(&input, &dest_dir, target.ext(), name);
+        let stem = input.file_stem().map(|s| s.to_string_lossy().into_owned());
+        let name = meta.file_stem(stem.as_deref());
+        let output = unique_output(&input, &dest_dir, target.ext(), name.as_deref());
         // cover: the user's own image wins, else the video's thumbnail saved by yt-dlp
         let mut meta = meta.clone();
         if meta.cover.is_none() {

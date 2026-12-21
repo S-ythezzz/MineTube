@@ -46,9 +46,50 @@ pub struct Meta {
     /// Path of a user-chosen cover image; None keeps the video's own thumbnail.
     #[serde(default)]
     pub cover: Option<String>,
+    /// Full values shown in the details dialog, used only to build the file name
+    /// ("Album - Title by Artist"). Unlike title/artist/album above, these are sent even
+    /// when the user did not change them.
+    #[serde(default)]
+    pub file_title: String,
+    #[serde(default)]
+    pub file_artist: String,
+    #[serde(default)]
+    pub file_album: String,
 }
 
 impl Meta {
+    /// File name stem in the form "Album - Title by Artist". A missing album or artist drops
+    /// its part ("Title by Artist", "Album - Title", "Title"). `fallback_title` stands in for
+    /// the title when none was given (playlists: each video keeps its own).
+    /// None when there is nothing to name the file after.
+    pub fn file_stem(&self, fallback_title: Option<&str>) -> Option<String> {
+        // Each part is capped so the whole name stays under the 200 characters sanitize_filename keeps.
+        let clean = |s: &str, max: usize| sanitize_filename(s).chars().take(max).collect::<String>().trim().to_string();
+        let album = clean(&self.file_album, 50);
+        let artist = clean(&self.file_artist, 50);
+        let mut title = clean(&self.file_title, 90);
+        if title.is_empty() {
+            title = clean(&self.title, 90);
+        }
+        if title.is_empty() {
+            title = fallback_title.map(|t| clean(t, 90)).unwrap_or_default();
+        }
+        if title.is_empty() {
+            return None;
+        }
+        let mut name = String::new();
+        if !album.is_empty() {
+            name.push_str(&album);
+            name.push_str(" - ");
+        }
+        name.push_str(&title);
+        if !artist.is_empty() {
+            name.push_str(" by ");
+            name.push_str(&artist);
+        }
+        Some(name)
+    }
+
     pub fn is_empty(&self) -> bool {
         self.title.trim().is_empty()
             && self.artist.trim().is_empty()
@@ -93,7 +134,7 @@ pub fn sanitize_filename(s: &str) -> String {
         .chars()
         .map(|c| if "<>:\"/\\|?*".contains(c) || c.is_control() { '_' } else { c })
         .collect();
-    cleaned.trim().trim_end_matches('.').chars().take(150).collect()
+    cleaned.trim().trim_end_matches('.').chars().take(200).collect()
 }
 
 /// `name`: file stem to use instead of the input's own (e.g. the title the user typed).

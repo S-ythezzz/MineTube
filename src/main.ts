@@ -90,7 +90,11 @@ listen<string>("url-changed", (e) => setUrl(e.payload));
 invoke<string>("yt_url").then(setUrl).catch(() => {});
 
 /* ---------- downloads ---------- */
-interface Meta { title: string; artist: string; album: string; cover: string | null }
+interface Meta {
+  title: string; artist: string; album: string; cover: string | null;
+  // full dialog values, used for the file name "Album - Title by Artist"
+  file_title: string; file_artist: string; file_album: string;
+}
 interface Probe { title: string; artist: string; album: string; thumbnail: string }
 
 async function startDownload(url: string, playlist: boolean, meta: Meta) {
@@ -260,6 +264,9 @@ $("meta-form").addEventListener("submit", (e) => {
     artist: pick(mArtist.value, orig.artist),
     album: pick(mAlbum.value, orig.album),
     cover: coverPath,
+    file_title: playlist ? "" : mTitle.value.trim(),
+    file_artist: mArtist.value.trim(),
+    file_album: mAlbum.value.trim(),
   };
   closeMeta();
   startDownload(url, playlist, meta);

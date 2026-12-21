@@ -31,6 +31,15 @@
     } catch (_) {}
     return r;
   };
+  const resJson = Response.prototype.json;
+  Response.prototype.json = function () {
+    return resJson.apply(this, arguments).then((d) => {
+      try {
+        if (d && typeof d === "object" && (d.adPlacements || d.playerAds || d.adSlots || d.playerResponse)) strip(d);
+      } catch (_) {}
+      return d;
+    });
+  };
   const nativeFetch = window.fetch;
   window.fetch = async function (input, init) {
     const res = await nativeFetch.apply(this, arguments);
@@ -57,7 +66,13 @@
     ytd-rich-section-renderer:has(ytd-ad-slot-renderer),
     ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-ads"],
     tp-yt-paper-dialog:has(ytd-enforcement-message-view-model), ytd-enforcement-message-view-model
-    { display: none !important; }`;
+    { display: none !important; }
+    .ytp-ad-player-overlay, .ytp-ad-player-overlay-layout, .ytp-ad-image-overlay, .ytp-ad-text-overlay,
+    .ytp-ad-preview-container, .ytp-ad-message-container, .ytp-ad-persistent-progress-bar-container,
+    .ytp-ad-skip-button-container, .ytp-ad-survey, .ytp-ad-feedback-dialog-container
+    { display: none !important; }
+    .html5-video-player.ad-showing .html5-main-video,
+    .html5-video-player.ad-interrupting .html5-main-video { opacity: 0 !important; }`;
   const style = document.createElement("style");
   style.textContent = css;
   const mount = () => (document.head || document.documentElement).appendChild(style);
@@ -93,4 +108,22 @@
     }
   };
   setInterval(tick, 250);
+
+  // React the moment an ad starts (class change on the player, or any media event) so nothing flashes.
+  let queued = false;
+  const kick = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; tick(); });
+  };
+  for (const ev of ["loadstart", "loadedmetadata", "durationchange", "play", "playing", "timeupdate", "canplay"]) {
+    document.addEventListener(ev, tick, true);
+  }
+  const observe = () => {
+    if (!document.documentElement) return setTimeout(observe, 20);
+    new MutationObserver(kick).observe(document.documentElement, {
+      attributes: true, attributeFilter: ["class"], subtree: true, childList: true,
+    });
+  };
+  observe();
 })();

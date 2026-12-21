@@ -1,5 +1,71 @@
-node_modules
-dist
-src-tauri/target
-src-tauri/gen
-src-tauri/binaries/*.exe
+# ---- Dependencies ----
+node_modules/
+
+# ---- Frontend build output ----
+dist/
+dist-ssr/
+*.tsbuildinfo
+.vite/
+
+# ---- Rust / Tauri build output ----
+# (Cargo.lock IS tracked: this is an application, not a library)
+src-tauri/target/
+src-tauri/gen/
+src-tauri/WixTools/
+
+# ---- Downloaded sidecar binaries (re-created by `npm run binaries` / scripts/fetch-binaries.ps1) ----
+src-tauri/binaries/*
+!src-tauri/binaries/.gitkeep
+
+# ---- Installers and packaged output ----
+*.exe
+*.msi
+*.nsis
+*.dmg
+*.AppImage
+*.deb
+*.rpm
+*.zip
+
+# ---- Logs ----
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ---- Runtime / temp files the app or scripts may leave behind ----
+.minetube-tmp-*/
+cookies-*.txt
+tmp/
+temp/
+*.tmp
+*.part
+*.ytdl
+exe-icon-check.png
+
+# ---- Secrets and local config ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+settings.json.local
+
+# ---- Editors / IDEs ----
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+*.sublime-workspace
+
+# ---- OS files ----
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ---- Claude Code local state ----
+.claude/settings.local.json
