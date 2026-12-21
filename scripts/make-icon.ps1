@@ -110,8 +110,8 @@ $g.FillEllipse((New-Object System.Drawing.SolidBrush (Col 120 128 144)), [single
 
 # --- title ---
 $sf = New-Object System.Drawing.StringFormat; $sf.Alignment = 'Center'; $sf.LineAlignment = 'Center'
-$title = 'Mine-a-Tube'
-$size = 170
+$title = 'MineTube'
+$size = 210
 do {
     $f1 = New-Object System.Drawing.Font 'Arial Black', $size, ([System.Drawing.FontStyle]::Regular), 'Pixel'
     $w = $g.MeasureString($title, $f1).Width
